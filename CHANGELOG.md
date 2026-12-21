@@ -6,6 +6,28 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.7.3]
+
+Windows compatibility fork. Two bugs, both fixed in `src/index.ts`.
+
+### Fixed
+- **A foreground `bash` call with `"expose": []` no longer fails.** The
+  foreground branch rejected every present `expose`, and an empty list is a
+  present value. Models that send `"expose": []` on each bash call (observed
+  with gpt-6-sol and gpt-6-terra) therefore lost every foreground command to
+  the "expose applies to a background shell only" refusal, although
+  `parseExpose([])` accepts an empty list. An empty array now counts as
+  absent: a non-empty list, or a value that is not an array, still refuses.
+- **Background shells on Windows start instead of exiting 127.** The
+  unsandboxed launch appended the command to the shell's argv. Pi's
+  `getShellConfig()` reports `commandTransport: "env"` for Windows Git Bash
+  (`args: ["-c", <runner>]`): the runner reads the command from
+  `PI_BASH_COMMAND` and fails with `pi: the command was not passed` when argv
+  carries it. The launch now sets that variable when the transport is `env`
+  and appends the command otherwise; the variable name comes from pi's
+  exported `SHELL_COMMAND_ENV_VAR` where the installed version has it, with
+  the literal as fallback.
+
 ## [2.7.2]
 
 ### Changed
