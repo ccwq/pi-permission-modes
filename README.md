@@ -1,4 +1,54 @@
-# pi-permission-modes
+# pi-permission-modes (Windows fork)
+
+> **This is a fork of [wynainfo/pi-permission-modes](https://github.com/wynainfo/pi-permission-modes).**
+> Upstream is unmaintained (last release 2.7.2, 2026-10-25; see upstream
+> issue #51). This fork adds two Windows fixes, version `2.7.3`. It is
+> published as a git package only, not to npm.
+
+## Install (this fork)
+
+The fork is installed from GitHub, not from npm. Install it as a **user-level**
+package, then remove the npm package if you had it before — two copies of the
+same extension would both load.
+
+```bash
+# 1. Install the fork
+pi install git:github.com/ccwq/pi-permission-modes
+
+# 2. If the npm package is still listed, remove it so only the fork loads
+pi list
+pi remove npm:pi-permission-modes
+```
+
+Verify the fork is the one loaded: the startup `[Extensions]` list should show
+the package from `~/.pi/agent/git/github.com/ccwq/pi-permission-modes`, and
+`/sandbox` should still answer. To update later:
+
+```bash
+pi update --extensions
+```
+
+### What changed from 2.7.2
+
+- **A foreground `bash` call with `"expose": []` no longer fails.** The
+  foreground branch refused any present `expose`, so models that send
+  `"expose": []` on every call (observed with gpt-6-sol and gpt-6-terra) lost
+  every foreground command to "expose applies to a background shell only".
+  An empty array now counts as absent; a non-empty list still refuses.
+- **A background shell passes its command through `PI_BASH_COMMAND`.** On
+  Windows pi gives Git Bash the command in that variable, and the background
+  branch appended it to argv instead, so bash exited 127 at once.
+
+### Known limitation (Windows)
+
+A background shell (`run_in_background: true`) still cannot write its output
+log: Git Bash rejects the inherited log handle with `Bad file descriptor`
+(exit 1, empty log). Foreground `bash` is unaffected. Until this is fixed,
+run long commands in the foreground with a timeout.
+
+---
+
+# Upstream README
 
 [![CI](https://github.com/wynainfo/pi-permission-modes/actions/workflows/ci.yml/badge.svg)](https://github.com/wynainfo/pi-permission-modes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
