@@ -1,9 +1,9 @@
 # pi-permission-modes (Windows fork)
 
 > **This is a fork of [wynainfo/pi-permission-modes](https://github.com/wynainfo/pi-permission-modes).**
-> Upstream is unmaintained (last release 2.7.2, 2026-10-25; see upstream
-> issue #51). This fork adds two Windows fixes, version `2.7.3`. It is
-> published as a git package only, not to npm.
+> This fork is version `2.7.3` and is distributed as a Git package, not on
+> npm. It adds the fixes listed below to upstream `2.7.2`. Upstream maintenance
+> is discussed in [issue #51](https://github.com/wynainfo/pi-permission-modes/issues/51).
 
 ## Install (this fork)
 
@@ -39,12 +39,29 @@ pi update --extensions
   Windows pi gives Git Bash the command in that variable, and the background
   branch appended it to argv instead, so bash exited 127 at once.
 
-### Known limitation (Windows)
+- **Windows background shells now capture stdout and stderr.** Git Bash
+  cannot write to the inherited log file handle. On Windows the extension now
+  captures both streams through pipes and appends them to the same log. Use
+  `bash_output` to read it while the shell runs or after it exits.
 
-A background shell (`run_in_background: true`) still cannot write its output
-log: Git Bash rejects the inherited log handle with `Bad file descriptor`
-(exit 1, empty log). Foreground `bash` is unaffected. Until this is fixed,
-run long commands in the foreground with a timeout.
+### Windows verification status
+
+- **Verified on Pi 1.10.0 without the OS sandbox:** foreground output was
+  unchanged. A background Git Bash command that previously exited `1` with an
+  empty log now exits `0`, and `bash_output` returns both stdout and stderr.
+- **Native Windows sandbox: wired, not verified end to end.** The sandboxed
+  launcher also uses pipes, but Pi reported `sandbox unavailable` in Build
+  mode on the test machine. The presence of the `srt-sandbox` account alone
+  does not mean the sandbox is active.
+- **To verify the native sandbox path:** start Pi in Build mode with the sandbox
+  enabled. Run `/sandbox` and check for `Sandbox: ACTIVE` and `self-check passed`
+  before testing a background command. If it is unavailable, follow the reason
+  shown there and the [Windows troubleshooting guide](docs/troubleshooting.md#windows-sandbox-install).
+  `/sandbox install` is a machine-level change that requires UAC; granting read
+  access to your user profile is optional. For a scratch directory conflict
+  under `%TEMP%` or a profile read grant that persists after choosing No, see
+  upstream [#38](https://github.com/wynainfo/pi-permission-modes/issues/38) and
+  [#39](https://github.com/wynainfo/pi-permission-modes/issues/39), respectively.
 
 ---
 
